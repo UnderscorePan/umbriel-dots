@@ -1,0 +1,53 @@
+config_version = 20
+
+[bar.default]
+capsule_group = [
+    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "stats", members = [ "cpu", "ram" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
+    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "screen", members = [ "volume", "brightness", "prponkshe/umbriel-displays:bar" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
+    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "links", members = [ "network", "bluetooth" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
+    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "alerts", members = [ "notifications", "clipboard" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
+    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "system", members = [ "battery", "control-center", "session" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 }
+]
+end = [ "media", "tray", "group:stats", "group:screen", "group:links", "group:alerts", "group:system" ]
+margin_edge = 6
+margin_ends = 96
+start = [ "launcher", "wallpaper", "wallhaven", "workspaces" ]
+thickness = 36
+widget_spacing = 10
+
+[control_center.calendar]
+show_events_card = false
+
+[plugin_settings."soul/umbriel-keybinds"]
+card_columns = 3
+
+[plugin_settings."tranzem/media-lyrics"]
+panel-mini_position = "bottom_right"
+panel_size = "mini"
+
+[plugins]
+enabled = [ "prponkshe/umbriel-displays", "tranzem/media-lyrics", "soul/umbriel-keybinds", "noctalia/wallhaven" ]
+
+[shell]
+time_format = "{:%-I:%M %p}"
+
+[theme]
+builtin = "Noctalia"
+source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+    [theme.templates]
+    builtin_ids = [ "umbriel", "kcolorscheme", "kitty", "luciole" ]
+
+[widget.clock]
+format = "{:%-I:%M %p}"
+
+[widget.network]
+show_label = false
+
+[widget.wallhaven]
+glyph = "photo-search"
+type = "noctalia/wallhaven:wallhaven"
+
+[widget.workspaces]
+show_labels = false

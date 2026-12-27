@@ -1,0 +1,235 @@
+# Umbriel, with my old Hyprland shortcuts. Looks are left at Umbriel's defaults.
+# Changes apply when you save. Check them with: umbriel config validate
+# Everything you can set: https://docs.noctalia.dev/umbriel/
+
+[general]
+autostart = [
+    "noctalia",
+    "/usr/lib/pam_kwallet_init", # finish unlocking KWallet, as Plasma does at login
+    "systemctl --user try-restart xdg-desktop-portal.service", # screen sharing left over from the last login
+    "sh -c 'echo Xft.dpi: 128 | xrdb -merge'", # 96 x 1.333, same as Umbriel tells X11 apps; without it Steam's pop-ups are cut off
+]
+xwayland_native_resolution = true # sharp Steam and X11 games
+xwayland_primary_output = "DP-1"  # games pick their resolution from this screen
+show_cheatsheet = false           # Super + / opens it
+
+# Only for this session. observatory-umbriel-env.service clears these at logout,
+# so Plasma does not pick them up. Add a name there too if you add one here.
+[environment]
+LIBVA_DRIVER_NAME = "nvidia"
+__GLX_VENDOR_LIBRARY_NAME = "nvidia"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+TERMINAL = "kitty"
+QT_QPA_PLATFORM = "wayland;xcb"
+QT_QPA_PLATFORMTHEME = "kde"
+QT_QPA_PLATFORMTHEME_QT6 = "kde"
+XDG_MENU_PREFIX = "plasma-"
+
+# ---- Screens: desktops 1 to 3 on the main one, 4 and 5 on the tablet
+# ---- Mouse, keyboard and pen
+[input.keyboard]
+numlock_toggle = true
+
+[input.mouse]
+sensitivity = -0.8
+
+[input.cursor]
+theme = "capitaine-cursors"
+size = 36
+
+[input.focus]
+follows_mouse = "sloppy"
+hover_raises = false
+
+[input.tablet]
+map_to_output = "HDMI-A-1"
+
+# ---- Tiling
+[layout]
+mode = "master"
+gap = 6 # space around windows; matches the gap above the bar (default 8)
+
+[layout.master]
+default_width_fraction = 0.55
+new_on_top = false
+
+[layout.dwindle]
+preserve_split = true
+
+# ---- Shortcuts
+# Names the groups on the Super + / screen. A shortcut missing from it still shows, under "Ungrouped".
+# Umbriel Config GUI keybind groups: {"groups":["Apps","System","Windows","Desktops","Focus","Move windows","Resize","Layouts","Screens","Media keys"],"assignments":{"Alt+backslash":"Layouts","Mod+backslash":"Layouts","Mod+Shift+backslash":"Layouts","Mod+M":"Layouts","Mod+Return":"Layouts","Alt+I":"Layouts","Alt+H":"Focus","Mod+H":"Focus","Mod+Alt+Left":"Focus","Alt+J":"Focus","Mod+J":"Focus","Mod+Alt+Down":"Focus","Mod+K":"Focus","Mod+Alt+Up":"Focus","Alt+L":"Focus","Mod+Alt+Right":"Focus","Mod+comma":"Focus","Alt+Shift+H":"Move windows","Mod+Shift+H":"Move windows","Alt+Shift+J":"Move windows","Mod+Shift+J":"Move windows","Alt+Shift+K":"Move windows","Mod+Shift+K":"Move windows","Alt+Shift+L":"Move windows","Mod+Shift+L":"Move windows","Ctrl+Alt+L":"Resize","Mod+Ctrl+L":"Resize","Mod+Ctrl+H":"Resize","Ctrl+Alt+J":"Resize","Mod+Ctrl+J":"Resize","Ctrl+Alt+K":"Resize","Mod+Ctrl+K":"Resize","Alt+T":"Windows","Mod+F":"Windows","Mod+Shift+F":"Windows","Alt+Q":"Windows","Alt+F4":"Windows","Alt+F":"Windows","Mod+Page_Up":"Windows","Alt+Shift+F":"Windows","Alt+M":"Windows","Mod+S":"Windows","Mod+Ctrl+Escape":"Windows","Alt+Tab":"Windows","Mod+Tab":"Windows","Alt+Shift+Tab":"Windows","Mod+Shift+Tab":"Windows","Alt+1":"Desktops","Alt+2":"Desktops","Alt+3":"Desktops","Alt+4":"Desktops","Alt+5":"Desktops","Ctrl+F1":"Desktops","Ctrl+F2":"Desktops","Ctrl+F3":"Desktops","Ctrl+F4":"Desktops","Alt+Shift+1":"Desktops","Alt+Shift+2":"Desktops","Alt+Shift+3":"Desktops","Alt+Shift+4":"Desktops","Alt+Shift+5":"Desktops","Mod+Ctrl+Left":"Desktops","Mod+Ctrl+Right":"Desktops","Mod+Ctrl+Shift+Left":"Desktops","Mod+Ctrl+Shift+Right":"Desktops","Mod+WheelDown":"Desktops","Mod+WheelUp":"Desktops","Mod+Left":"Screens","Mod+Shift+Left":"Screens","Mod+Right":"Screens","Mod+Shift+Right":"Screens","Alt+Return":"Apps","Alt+E":"Apps","Mod+E":"Apps","Mod+B":"Apps","Mod":"Apps","Alt+F1":"Apps","Alt+space":"Apps","Mod+space":"Apps","Mod+W":"Apps","Mod+Shift+W":"Apps","Mod+V":"Apps","Mod+slash":"System","Mod+Y":"System","Mod+I":"System","Mod+L":"System","Ctrl+Alt+Delete":"System","Print":"System","Mod+Shift+S":"System","Mod+Shift+R":"System","Mod+Ctrl+Shift+R":"System","Mod+Escape":"System","Mod+Shift+Escape":"System","XF86AudioRaiseVolume":"Media keys","XF86AudioLowerVolume":"Media keys","XF86AudioMute":"Media keys","XF86AudioMicMute":"Media keys","XF86MonBrightnessUp":"Media keys","XF86MonBrightnessDown":"Media keys","XF86AudioNext":"Media keys","XF86AudioPrev":"Media keys","XF86AudioPlay":"Media keys","XF86AudioPause":"Media keys"}}
+[keybinds]
+# Layouts
+"Alt+backslash" = "workspace-set-layout toggle master dwindle scrolling"
+"Mod+backslash" = "workspace-set-layout toggle master dwindle scrolling"
+"Mod+Shift+backslash" = "workspace-set-layout toggle scrolling dwindle master"
+"Mod+M" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Return" = { action = "window-swap-left", repeat = false }
+"Alt+I" = { action = "layout-master-count-increase", repeat = false }
+
+# Focus
+"Alt+H" = "window-focus-or-output-left"
+"Mod+H" = "window-focus-or-output-left"
+"Mod+Alt+Left" = "window-focus-or-output-left"
+"Alt+J" = "window-focus-down"
+"Mod+J" = "window-focus-down"
+"Mod+Alt+Down" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+Alt+Up" = "window-focus-up"
+"Alt+L" = "window-focus-or-output-right"
+"Mod+Alt+Right" = "window-focus-or-output-right"
+"Mod+comma" = "window-focus-previous"
+
+# Move
+"Alt+Shift+H" = "window-swap-left"
+"Mod+Shift+H" = "window-swap-left"
+"Alt+Shift+J" = "window-swap-down"
+"Mod+Shift+J" = "window-swap-down"
+"Alt+Shift+K" = "window-swap-up"
+"Mod+Shift+K" = "window-swap-up"
+"Alt+Shift+L" = "window-swap-right"
+"Mod+Shift+L" = "window-swap-right"
+
+# Resize
+"Ctrl+Alt+L" = "window-modify-primary-extent +0.03"
+"Mod+Ctrl+L" = "window-modify-primary-extent +0.03"
+"Mod+Ctrl+H" = "window-modify-primary-extent -0.03"
+"Ctrl+Alt+J" = "window-modify-secondary-extent +0.03"
+"Mod+Ctrl+J" = "window-modify-secondary-extent +0.03"
+"Ctrl+Alt+K" = "window-modify-secondary-extent -0.03"
+"Mod+Ctrl+K" = "window-modify-secondary-extent -0.03"
+
+# Windows
+"Alt+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+F" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+F" = { action = "workspace-set-layout toggle stacking master", repeat = false }
+"Alt+Q" = { action = "window-close", repeat = false }
+"Alt+F4" = { action = "window-close", repeat = false }
+"Alt+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Page_Up" = { action = "window-toggle-maximize", repeat = false }
+"Alt+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Alt+M" = { action = "window-toggle-scratchpad", repeat = false } # minimise. On one you are looking at, brings it back
+"Mod+S" = "scratchpad-toggle" # look at the minimised ones
+"Mod+Ctrl+Escape" = { action = "window-kill", repeat = false } # the window you are on, no click
+"Alt+Tab" = "window-focus-next"
+"Mod+Tab" = "window-focus-next"
+"Alt+Shift+Tab" = "window-focus-previous"
+"Mod+Shift+Tab" = "window-focus-previous"
+
+# Desktops
+"Alt+1" = "workspace-switch 1"
+"Alt+2" = "workspace-switch 2"
+"Alt+3" = "workspace-switch 3"
+"Alt+4" = "workspace-switch 4"
+"Alt+5" = "workspace-switch 5"
+"Ctrl+F1" = "workspace-switch 1"
+"Ctrl+F2" = "workspace-switch 2"
+"Ctrl+F3" = "workspace-switch 3"
+"Ctrl+F4" = "workspace-switch 4"
+"Alt+Shift+1" = "window-move-to-workspace-silent 1"
+"Alt+Shift+2" = "window-move-to-workspace-silent 2"
+"Alt+Shift+3" = "window-move-to-workspace-silent 3"
+"Alt+Shift+4" = "window-move-to-workspace-silent 4"
+"Alt+Shift+5" = "window-move-to-workspace-silent 5"
+"Mod+Ctrl+Left" = "workspace-previous"
+"Mod+Ctrl+Right" = "workspace-next"
+"Mod+Ctrl+Shift+Left" = "window-move-to-workspace-previous"
+"Mod+Ctrl+Shift+Right" = "window-move-to-workspace-next"
+"Mod+WheelDown" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+
+# Screens
+"Mod+Left" = "window-move-to-output-left"
+"Mod+Shift+Left" = "window-move-to-output-left"
+"Mod+Right" = "window-move-to-output-right"
+"Mod+Shift+Right" = "window-move-to-output-right"
+
+# Apps
+"Alt+Return" = { action = "spawn kitty", repeat = false }
+"Alt+E" = { action = "spawn luciole", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
+"Mod+B" = { action = "spawn zen-browser", repeat = false }
+"Mod" = "spawn noctalia msg panel-toggle control-center" # tap Super on its own
+"Alt+F1" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Alt+space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+W" = { action = "overview-toggle spread", repeat = false }
+"Mod+Shift+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+
+# System
+# Shows every shortcut in this file, through the Umbriel Keybinds plugin. It reads this file itself, nothing else to update.
+# Umbriel's own menu: set this action back to "cheatsheet-toggle".
+"Mod+slash" = { action = "spawn noctalia msg panel-toggle soul/umbriel-keybinds:panel", repeat = false }
+"Mod+Y" = { action = "spawn noctalia msg panel-toggle tranzem/media-lyrics:panel-mini", repeat = false } # lyrics box
+"Mod+I" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+L" = { action = "spawn loginctl lock-session", repeat = false }
+"Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region --annotate", repeat = false }
+"Mod+Shift+R" = { action = "spawn $HOME/.config/hypr/scripts/record.sh", repeat = false }
+"Mod+Ctrl+Shift+R" = { action = "config-reload", repeat = false }
+# Umbriel's own two, kept as a way out: log out (it asks first), and stop an app from holding every shortcut
+"Mod+Escape" = { action = "session-quit", repeat = false }
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# Volume, brightness and media keys
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+
+# ---- Window and panel rules, from Umbriel's own starting config
+[[window_rule]]
+blur = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.4
+blur_popups = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false
+
+# Monitor settings live in outputs.toml, which the Umbriel Displays plugin edits.
+[include]
+files = ["outputs.toml"]
+
+[include.optional]
+files = ["noctalia.toml"]

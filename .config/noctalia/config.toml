@@ -1,0 +1,6 @@
+# Everything else is Noctalia's default. Its own Settings window wins over this file.
+[shell]
+polkit_agent = true # show password prompts for apps that need them, as Dux does
+
+[brightness]
+enable_ddcutil = true # control your monitors' brightness, as Dux does
