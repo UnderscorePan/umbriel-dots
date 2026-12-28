@@ -1,22 +1,80 @@
 config_version = 20
 
-[bar.default]
-capsule_group = [
-    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "stats", members = [ "cpu", "ram" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
-    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "screen", members = [ "volume", "brightness", "prponkshe/umbriel-displays:bar" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
-    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "links", members = [ "network", "bluetooth" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
-    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "alerts", members = [ "notifications", "clipboard" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 },
-    { accordion = false, accordion_direction = "end", border_width = 1.0, enabled = true, fill = "primary_container", foreground = "on_primary_container", id = "system", members = [ "battery", "control-center", "session" ], opacity = 1.0, padding = 8.0, widget_spacing = 10 }
-]
-end = [ "media", "tray", "group:stats", "group:screen", "group:links", "group:alerts", "group:system" ]
-margin_edge = 6
-margin_ends = 96
-start = [ "launcher", "wallpaper", "wallhaven", "workspaces" ]
-thickness = 36
-widget_spacing = 10
+[bar]
+order = [ "default" ]
+
+    [bar.default]
+    center = [ "clock", "weather" ]
+    end = [ "media", "tray", "group:tools", "group:stats", "group:screen", "group:status" ]
+    icon_color = "primary"
+    margin_edge = 6
+    margin_ends = 24
+    start = [ "launcher", "workspaces", "active_window", "discord-voice" ]
+    thickness = 36
+    widget_spacing = 10
+
+        [[bar.default.capsule_group]]
+        accordion = true
+        accordion_direction = "start"
+        border_width = 0.0
+        enabled = true
+        fill = "primary_container"
+        foreground = "on_surface"
+        id = "tools"
+        members = [ "umbriel-settings", "wallhaven_2", "wallpaper", "prponkshe/umbriel-displays:bar" ]
+        opacity = 0.44999998807907104
+        padding = 10.0
+        widget_spacing = 10
+
+        [[bar.default.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 0.0
+        enabled = true
+        fill = "primary_container"
+        foreground = "on_surface"
+        id = "stats"
+        members = [ "cpu", "ram" ]
+        opacity = 0.44999998807907104
+        padding = 10.0
+        widget_spacing = 10
+
+        [[bar.default.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 0.0
+        enabled = true
+        fill = "primary_container"
+        foreground = "on_surface"
+        id = "screen"
+        members = [ "volume", "brightness" ]
+        opacity = 0.44999998807907104
+        padding = 10.0
+        widget_spacing = 10
+
+        [[bar.default.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 0.0
+        enabled = true
+        fill = "primary_container"
+        foreground = "on_surface"
+        id = "status"
+        members = [ "network", "bluetooth", "notifications", "session" ]
+        opacity = 0.44999998807907104
+        padding = 10.0
+        widget_spacing = 10
 
 [control_center.calendar]
 show_events_card = false
+
+[hooks]
+colors_changed = [ "$HOME/.config/fastfetch/comet-theme-changed.fish" ]
+theme_mode_changed = [ "$HOME/.config/fastfetch/comet-theme-changed.fish" ]
+
+[plugin_settings."mouizahmed/discord-voice-controls"]
+panel_layer = "overlay"
+panel_placement = "floating"
 
 [plugin_settings."soul/umbriel-keybinds"]
 card_columns = 3
@@ -26,28 +84,110 @@ panel-mini_position = "bottom_right"
 panel_size = "mini"
 
 [plugins]
-enabled = [ "prponkshe/umbriel-displays", "tranzem/media-lyrics", "soul/umbriel-keybinds", "noctalia/wallhaven" ]
+enabled = [
+    "prponkshe/umbriel-displays",
+    "tranzem/media-lyrics",
+    "soul/umbriel-keybinds",
+    "0rz0rz0rz/umbriel-settings",
+    "mouizahmed/discord-voice-controls",
+    "noctalia/wallhaven",
+    "noctalia/translator",
+    "alexander/screen-toolkit"
+]
 
 [shell]
+font_family = "Inter"
 time_format = "{:%-I:%M %p}"
+
+    [shell.screenshot]
+    directory = "$HOME/Pictures/Screenshots"
 
 [theme]
 builtin = "Noctalia"
+community_palette = "Peche"
 source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
     builtin_ids = [ "umbriel", "kcolorscheme", "kitty", "luciole" ]
 
+[widget.active_window]
+color = "on_surface_variant"
+icon_size = 16.0
+max_length = 180.0
+min_length = 180.0
+
+[widget.battery]
+enabled = false
+
+[widget.bluetooth]
+icon_color = "primary"
+
+[widget.brightness]
+icon_color = "primary"
+
+[widget.clipboard]
+enabled = false
+
 [widget.clock]
+color = "primary"
 format = "{:%-I:%M %p}"
+icon_color = "primary"
+
+[widget.control-center]
+enabled = false
+
+[widget.cpu]
+icon_color = "primary"
+
+[widget.discord-voice]
+capsule = true
+capsule_fill = "primary_container"
+capsule_opacity = 0.45
+capsule_padding = 10.0
+icon_color = "primary"
+type = "mouizahmed/discord-voice-controls:bar"
+
+[widget.media]
+icon_color = "primary"
 
 [widget.network]
+icon_color = "primary"
 show_label = false
+
+[widget.notifications]
+icon_color = "primary"
+
+[widget."prponkshe/umbriel-displays:bar"]
+icon_color = "primary"
+
+[widget.ram]
+icon_color = "primary"
+
+[widget.session]
+icon_color = "primary"
+
+[widget.umbriel-settings]
+icon = "settings"
+icon_color = "primary"
+type = "0rz0rz0rz/umbriel-settings:settings"
+
+[widget.volume]
+icon_color = "primary"
 
 [widget.wallhaven]
 glyph = "photo-search"
 type = "noctalia/wallhaven:wallhaven"
+
+[widget.wallhaven_2]
+icon_color = "primary"
+type = "noctalia/wallhaven:wallhaven"
+
+[widget.wallpaper]
+icon_color = "primary"
+
+[widget.weather]
+show_condition = false
 
 [widget.workspaces]
 show_labels = false

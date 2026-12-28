@@ -1,0 +1,10 @@
+#!/bin/bash
+# Slides the bar away on a screen while a window there is fullscreen, and back after.
+prev=" "
+umbriel subscribe windows | jq --unbuffered -r '[.data[] | select(.fullscreen and .visible and (.windowed_fullscreen | not)) | .output] | unique | join(" ")' |
+while read -r list; do
+    now=" $list "
+    for o in $now;  do [[ $prev == *" $o "* ]] || noctalia msg bar-auto-hide-set on default "$o"; done
+    for o in $prev; do [[ $now == *" $o "* ]] || noctalia msg bar-auto-hide-set off default "$o"; done
+    prev=$now
+done

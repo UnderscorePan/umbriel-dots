@@ -1,0 +1,11 @@
+[Unit]
+Description=Hoshiyomi welcome, played once at login (Umbriel only)
+After=umbriel-session.target
+PartOf=umbriel-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/observatory/suisei-boot/welcome/hoshiyomi-welcome
+
+[Install]
+WantedBy=umbriel-session.target

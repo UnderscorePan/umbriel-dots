@@ -1,0 +1,43 @@
+# Hoshiyomi login screen. All of these are the greeter's own settings.
+# Delete this file to get the previous look back.
+[user]
+default = "pan"
+
+[appearance]
+scheme = "Synced"
+theme_mode = "dark"
+hide_logo = true
+power_buttons_position = "bottom-left"
+scheme_selector_position = "hidden"
+corner_radius_scale = 1.0
+font_family = "Inter"
+
+[appearance.palette]
+primary = "#8fdcff"
+on_primary = "#04102c"
+secondary = "#4fb4ee"
+on_secondary = "#04102c"
+tertiary = "#e6c48c"
+on_tertiary = "#1a1304"
+error = "#ff9aa8"
+on_error = "#2a0610"
+surface = "#071233"
+on_surface = "#f4f9ff"
+surface_variant = "#0f2150"
+on_surface_variant = "#a9cdf5"
+outline = "#3a67b4"
+shadow = "#01030a"
+hover = "#1a3a7c"
+on_hover = "#ffffff"
+
+[appearance.wallpaper]
+path = "/var/lib/noctalia-greeter/hoshiyomi-login.png"
+fill_mode = "crop"
+fill_color = "#050a1a"
+
+[clock]
+position = "above-panel"
+time_format = "{:%-I:%M}"
+date_format = "%A, %-d %B"
+time_font_size = 150
+date_font_size = 24

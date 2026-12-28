@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Installs or removes the Hoshiyomi boot menu and loading screen. Run with sudo.
+#   try-loading   loading screen on the backup (LTS) kernel only
+#   loading       loading screen on every kernel
+#   menu          boot menu
+#   undo-loading  put the old loading screen back
+#   undo-menu     put the old boot menu back
+#   login         login screen (only its own settings file and one picture)
+#   undo-login    put the old login screen look back
+set -euo pipefail
+here=$(dirname "$(realpath "$0")"); keep=/var/lib/hoshiyomi-boot
+ply=/usr/share/plymouth/themes/hoshiyomi; grb=/usr/share/grub/themes/hoshiyomi
+[ "$(id -u)" = 0 ] || { echo "Please run this with sudo."; exit 1; }
+save() { mkdir -p "$keep"; [ -e "$keep/$(basename "$1")" ] || cp -a "$1" "$keep/"; }
+snapshot() { snapper -c root create -d "before hoshiyomi $1" && echo "Made a snapshot first." || { echo "Could not make a snapshot, so nothing was changed."; exit 1; }; }
+can_load() {  # stop before changing anything on a PC that boots differently
+  command -v mkinitcpio >/dev/null && command -v plymouth-set-default-theme >/dev/null && grep -qE '^HOOKS=.*plymouth' /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/*.conf 2>/dev/null \
+    || { echo "This PC does not use Plymouth with mkinitcpio, so nothing was changed."; exit 1; }
+  grep -qw splash /proc/cmdline || echo "Note: 'splash' is missing from the kernel options, so the loading screen will stay hidden until you add it."
+}
+loading_files() {
+  save /etc/plymouth/plymouthd.conf
+  mkdir -p $ply; cp "$here"/plymouth/hoshiyomi/* $ply/; chmod 755 $ply; chmod 644 $ply/*
+  plymouth-set-default-theme hoshiyomi
+}
+case "${1:-}" in
+  try-loading) can_load; [ -e /etc/mkinitcpio.d/linux-cachyos-lts.preset ] || { echo "The LTS kernel (linux-cachyos-lts) is not installed, so there is nothing safe to try it on. Nothing was changed."; exit 1; }
+    snapshot loading; loading_files; mkinitcpio -p linux-cachyos-lts
+    echo; echo "Done. Restart, open Advanced options and pick the linux-cachyos-lts entry to see it." ;;
+  loading) can_load; [ -d $ply ] || snapshot loading; loading_files; mkinitcpio -P
+    echo; echo "Done. Every kernel now has the new loading screen." ;;
+  menu) [ -e /etc/default/grub ] && [ -e /boot/grub/grub.cfg ] || { echo "This PC does not start with GRUB, so nothing was changed."; exit 1; }
+    snapshot menu; save /etc/default/grub; save /boot/grub/grub.cfg
+    mkdir -p $grb; cp "$here"/grub/hoshiyomi/* $grb/; chmod 755 $grb; chmod 644 $grb/*
+    if grep -q '^GRUB_THEME=' /etc/default/grub; then sed -i "s|^GRUB_THEME=.*|GRUB_THEME='$grb/theme.txt'|" /etc/default/grub
+    else echo "GRUB_THEME='$grb/theme.txt'" >> /etc/default/grub; fi
+    if grub-mkconfig -o /boot/grub/grub.cfg && grub-script-check /boot/grub/grub.cfg && grep -q hoshiyomi /boot/grub/grub.cfg
+    then echo; echo "Done. You will see the new menu at the next restart."
+    else cp -a $keep/grub /etc/default/grub; cp -a $keep/grub.cfg /boot/grub/grub.cfg; echo "Something was wrong, so the old boot menu was put back."; exit 1; fi ;;
+  undo-loading) [ -e $keep/plymouthd.conf ] || { echo "Nothing to undo."; exit 1; }
+    cp -a $keep/plymouthd.conf /etc/plymouth/plymouthd.conf; mkinitcpio -P; rm -rf $ply $keep/plymouthd.conf
+    echo; echo "Done. The old loading screen is back." ;;
+  undo-menu) [ -e $keep/grub ] || { echo "Nothing to undo."; exit 1; }
+    theme=$(grep '^GRUB_THEME=' $keep/grub || true); sed -i '/^GRUB_THEME=/d' /etc/default/grub; [ -z "$theme" ] || echo "$theme" >> /etc/default/grub
+    grub-mkconfig -o /boot/grub/grub.cfg; rm -rf $grb $keep/grub $keep/grub.cfg
+    echo; echo "Done. The old boot menu is back." ;;
+  login) st=/var/lib/noctalia-greeter; [ -d $st ] || { echo "The Noctalia login screen is not set up here. Nothing was changed."; exit 1; }
+    if [ -e $st/greeter.toml ] && ! grep -q Hoshiyomi $st/greeter.toml && grep -qE '^[^#]*=' $st/greeter.toml; then
+      echo "Your login screen already has settings of its own, so nothing was changed. They are:"; grep -vE '^ *(#|$)' $st/greeter.toml; exit 1; fi
+    mkdir -p $keep; if [ -e $st/greeter.toml ] && ! grep -q Hoshiyomi $st/greeter.toml; then cp -a $st/greeter.toml $keep/greeter.toml; fi
+    own=$(stat -c %U:%G $st)
+    install -m644 -o "${own%:*}" -g "${own#*:}" "$here/art/login.png" $st/hoshiyomi-login.png
+    install -m644 -o "${own%:*}" -g "${own#*:}" "$here/login/greeter.toml" $st/greeter.toml
+    sed -i "s/^default = .*/default = \"${SUDO_USER:-pan}\"/" $st/greeter.toml
+    echo "Done. You will see it the next time you log out or restart." ;;
+  undo-login) st=/var/lib/noctalia-greeter; grep -q Hoshiyomi $st/greeter.toml 2>/dev/null || { echo "Nothing to undo."; exit 1; }
+    if [ -e $keep/greeter.toml ]; then cp -a $keep/greeter.toml $st/greeter.toml; rm -f $keep/greeter.toml; else rm -f $st/greeter.toml; fi
+    rm -f $st/hoshiyomi-login.png; echo "Done. The old login screen look is back." ;;
+  *) sed -n '2,9p' "$0"; exit 1 ;;
+esac

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Hoshiyomi System
+Description=A comet crossing a dark blue sky
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/hoshiyomi
+ScriptFile=/usr/share/plymouth/themes/hoshiyomi/hoshiyomi.script

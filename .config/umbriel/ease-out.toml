@@ -1,0 +1,56 @@
+# A light ease out on every animation: quick start, smooth soft stop, no bounce.
+# To go back to Umbriel's defaults, rename or delete this file.
+# duration_ms is the speed (lower is faster). For a shorter glide use "easeoutcubic".
+
+[animation.windows_move]
+duration_ms = 350
+curve = "easeoutquart"
+
+[animation.windows_resize]
+duration_ms = 350
+curve = "easeoutquart"
+
+[animation.windows_in]
+duration_ms = 280
+curve = "easeoutquart"
+style = "popin"
+scale = 0.85
+
+[animation.windows_out]
+duration_ms = 230
+curve = "easeoutquart"
+style = "popin"
+scale = 0.85
+
+[animation.windows_minimize]
+duration_ms = 300
+curve = "easeoutquart"
+
+[animation.windows_opacity]
+duration_ms = 230
+curve = "easeoutquart"
+
+[animation.workspaces]
+duration_ms = 410
+curve = "easeoutquart"
+
+[animation.scratchpad]
+duration_ms = 350
+curve = "easeoutquart"
+
+[animation.overview]
+duration_ms = 410
+curve = "easeoutquart"
+workspace_curve = "easeoutquart"
+
+[animation.dialogs]
+duration_ms = 260
+curve = "easeoutquart"
+
+[animation.border]
+duration_ms = 260
+curve = "easeoutquart"
+
+[animation.dim_unfocused]
+duration_ms = 260
+curve = "easeoutquart"

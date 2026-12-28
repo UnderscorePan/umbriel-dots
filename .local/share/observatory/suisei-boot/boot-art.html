@@ -1,0 +1,82 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}html,body{width:2560px;height:1440px;overflow:hidden}
+canvas,svg{position:absolute;inset:0}#u{position:absolute;inset:0;color:#eaf4ff}#u div{position:absolute;white-space:nowrap}
+.s{font-family:"Noto Serif Display";font-weight:300}.j{font-family:"Noto Serif CJK JP";font-weight:400;letter-spacing:.22em}
+.f,.c{font-family:"Inter Variable","Inter";font-weight:400;letter-spacing:.04em}
+.v{writing-mode:vertical-rl}.o{color:transparent;-webkit-text-stroke:1.6px #4fb4ee}
+</style><canvas id=c width=2560 height=1440></canvas><svg id=g width=2560 height=1440 fill=none></svg><div id=u></div><script>
+const S=location.hash.slice(1),x=document.getElementById('c').getContext('2d'),g=document.getElementById('g'),u=document.getElementById('u');
+let r=11;const R=()=>(r=(r*16807)%2147483647)/2147483647,T=Math.PI*2;
+const ICE='#8fdcff',CY='#2cc4ff',NV='#0b2a6b',GO='#e6c48c';
+const t=(X,Y,s,h,col='#eaf4ff',cl='f',st='')=>u.insertAdjacentHTML('beforeend',`<div class="${cl}" style="left:${X}px;top:${Y}px;font-size:${s}px;line-height:1.15;color:${cl.includes('o')&&cl!='c'&&cl.split(' ').includes('o')?'transparent':col};${st}">${h}</div>`);
+const box=(X,Y,w,h,st)=>u.insertAdjacentHTML('beforeend',`<div style="left:${X}px;top:${Y}px;width:${w}px;height:${h}px;${st}"></div>`);
+const sv=h=>g.insertAdjacentHTML('beforeend',h);
+const line=(a,b,c,d,col=ICE,w=1.5,o=.8)=>sv(`<path d="M${a} ${b}L${c} ${d}" stroke="${col}" stroke-width="${w}" opacity="${o}"/>`);
+const dot=(X,Y,q,col=ICE,ring)=>sv(`<circle cx="${X}" cy="${Y}" r="${q}" fill="${col}"/>`+(ring?`<circle cx="${X}" cy="${Y}" r="${q*2.1}" stroke="${col}" stroke-width="1.2" opacity=".7"/>`:''));
+const star=(X,Y,q,col='#fff',k=.09,sx=1,o=1)=>{const a=q*k,h=q*sx;sv(`<path opacity="${o}" fill="${col}" d="M${X} ${Y-q}Q${X+a} ${Y-a} ${X+h} ${Y}Q${X+a} ${Y+a} ${X} ${Y+q}Q${X-a} ${Y+a} ${X-h} ${Y}Q${X-a} ${Y-a} ${X} ${Y-q}Z"/>`)};
+const orb=(X,Y,a,b,rot,col,o,ds)=>{sv(`<ellipse cx="${X}" cy="${Y}" rx="${a}" ry="${b}" transform="rotate(${rot} ${X} ${Y})" stroke="${col}" stroke-width="1.6" opacity="${o}"/>`);(ds||[]).forEach(([p,q,c,ring])=>{const k=rot*Math.PI/180,A=Math.cos(p)*a,B=Math.sin(p)*b;dot(X+A*Math.cos(k)-B*Math.sin(k),Y+A*Math.sin(k)+B*Math.cos(k),q,c||col,ring)})};
+function bg(a,b){const q=x.createLinearGradient(0,0,900,1440);q.addColorStop(0,a);q.addColorStop(1,b);x.fillStyle=q;x.fillRect(0,0,2560,1440)}
+function stars(n,X,Y,w,h,al=1){for(let i=0;i<n;i++){const q=.5+Math.pow(R(),7)*2.6;x.fillStyle=`rgba(${170+R()*85|0},${215+R()*40|0},255,${(.25+R()*.7)*al})`;x.beginPath();x.arc(X+R()*w,Y+R()*h,q,0,T);x.fill()}}
+// soft blue galaxy
+const P=[...Array(65536)].map(()=>R());const n2=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),f=a-i,e=b-j,s=v=>v*v*(3-2*v),q=(p,o)=>P[((p&255)<<8)|(o&255)],m=s(f),l=s(e);return (q(i,j)*(1-m)+q(i+1,j)*m)*(1-l)+(q(i,j+1)*(1-m)+q(i+1,j+1)*m)*l};
+const fb=(a,b)=>{let v=0,k=.5;for(let i=0;i<6;i++){v+=n2(a,b)*k;a=a*2.03+7;b=b*2.03+3;k*=.5}return v};
+function galaxy(al,ang=-.42,cx=.62,cy=.5){const c=document.createElement('canvas');c.width=853;c.height=480;const y=c.getContext('2d'),I=y.createImageData(853,480);const ca=Math.cos(ang),sa=Math.sin(ang);
+ for(let j=0;j<480;j++)for(let i=0;i<853;i++){const X=i-853*cx,Y=j-480*cy,A=X*ca+Y*sa,B=-X*sa+Y*ca,w=fb(i/70,j/70)-.5,d=(B+w*95)/74,band=Math.exp(-d*d),det=Math.pow(fb(i/20+40,j/20+9)*1.55,1.7)*.62,dust=Math.max(0,fb(i/34+90,j/34+30)-.45)*3.2*Math.exp(-Math.pow((B+w*90)/34,2)),core=Math.exp(-Math.pow(A/210,2))*band;let v=Math.max(0,band*(det*1.5-.22)+core*.45-dust*.85);const k=(j*853+i)*4;I.data[k]=5+v*(34+core*120);I.data[k+1]=13+v*(104+core*85);I.data[k+2]=38+v*(205+core*20);I.data[k+3]=255*al}
+ y.putImageData(I,0,0);x.imageSmoothingQuality='high';x.drawImage(c,0,0,2560,1440)}
+// comet: head at p0, tail to p2, bending through p1
+function comet(p0,p1,p2,W,al=1){const Q=s=>[(1-s)**2*p0[0]+2*s*(1-s)*p1[0]+s*s*p2[0],(1-s)**2*p0[1]+2*s*(1-s)*p1[1]+s*s*p2[1]];
+ x.save();x.globalCompositeOperation='lighter';const L=(col,w0,w1,a,bl,off=0,e=1)=>{x.filter=`blur(${bl}px)`;const N=260;for(let i=N;i>=0;i--){const s=Math.pow(i/N,1.5)*e,[X,Y]=Q(s),w=(w0+(w1-w0)*Math.pow(s,.6)),k=a*Math.pow(1-s/e,1.35)*al;x.fillStyle=`rgba(${col},${k})`;x.beginPath();x.arc(X,Y+off,Math.max(.5,w),0,T);x.fill()}};
+ // draw on layers so blur is applied once
+ const base=x.canvas;const lay=(col,w0,w1,a,bl,e)=>{const c=document.createElement('canvas');c.width=2560;c.height=1440;const y=c.getContext('2d');const N=420;y.lineCap='round';for(let i=0;i<N;i++){const s0=i/N*e,s1=(i+1.4)/N*e,[a0,b0]=Q(s0),[a1,b1]=Q(s1);y.strokeStyle=`rgba(${col},${a*Math.pow(1-i/N,1.7)*al})`;y.lineWidth=2*(w0+(w1-w0)*Math.pow(i/N,.55));y.beginPath();y.moveTo(a0,b0);y.lineTo(a1,b1);y.stroke()}x.filter=`blur(${bl}px)`;x.drawImage(c,0,0);x.filter='none'};
+ lay('8,48,150',W*2.2,W*1.9,.34,W*2.1,1);lay('16,96,215',W*1.05,W*.75,.42,W*.85,1);lay('40,160,245',W*.6,W*.3,.5,W*.36,.95);lay('130,215,255',W*.42,W*.07,.6,W*.2,.62);lay('235,249,255',W*.33,W*.02,.95,W*.13,.3);
+ {const [X,Y]=Q(0),q=x.createRadialGradient(X,Y,0,X,Y,W*3.4);q.addColorStop(0,`rgba(150,215,255,${.5*al})`);q.addColorStop(.25,`rgba(50,140,240,${.2*al})`);q.addColorStop(1,'rgba(10,60,180,0)');x.fillStyle=q;x.fillRect(X-W*4,Y-W*4,W*8,W*8)}
+ for(let i=0;i<90;i++){const o=(R()+R()-1)*W*.95,e=.25+R()*.75,s0=R()*.25;x.strokeStyle=`rgba(${120+R()*100|0},${205+R()*50|0},255,${(.03+R()*.13)*al})`;x.lineWidth=.8+R()*2;x.beginPath();for(let k=0;k<=24;k++){const s=s0+(e-s0)*k/24,[X,Y]=Q(s),q=Y+o*(.35+s*.9);k?x.lineTo(X,q):x.moveTo(X,q)}x.stroke()}
+ x.restore();
+ x.save();x.globalCompositeOperation='lighter';for(let i=0;i<130;i++){const s=R(),[X,Y]=Q(s),o=(R()+R()+R()-1.5)*W*5,l=2+R()*9,a=R()*T;x.strokeStyle=`rgba(${R()<.12?'255,214,150':'130,205,255'},${(.15+R()*.55)*al})`;x.lineWidth=1+R()*1.6;x.beginPath();x.moveTo(X,Y+o);x.lineTo(X+Math.cos(a)*l,Y+o+Math.sin(a)*l);x.stroke()}x.restore()}
+function grain(a=7){const I=x.getImageData(0,0,2560,1440),d=I.data;for(let i=0;i<d.length;i+=4){const v=(R()-.5)*a;d[i]+=v;d[i+1]+=v;d[i+2]+=v}x.putImageData(I,0,0)}
+// signature in the corner of every screen
+function sign(n,name,c1='#fff',c2=ICE,X=2330,Y=1265){star(X,Y,96,c1,.08,1);line(X-250,Y,X-105,Y,c2,1.5,.7);t(X-250,Y-70,24,'HOSHIYOMI','#0000','c',`color:${c1};letter-spacing:.14em`);t(X-250,Y-34,17,name,c2,'c','letter-spacing:.2em');t(X-250,Y+18,17,'Like a comet','#0','c',`color:${c2}`);t(X+52,Y-92,27,`0${n}`,c1,'c');t(X+52,Y+48,27,'02',c1,'c');line(X+54,Y-44,X+80,Y-58,c2,1.5,.8)}
+const frame=(m,k,col,o)=>sv(`<path d="M${m+k} ${m}H${2560-m-k}L${2560-m} ${m+k}V${1440-m-k}L${2560-m-k} ${1440-m}H${m+k}L${m} ${1440-m-k}V${m+k}Z" stroke="${col}" stroke-width="1.6" opacity="${o}"/>`);
+if(S=='gb'){bg('#050a1a','#0a1738');stars(260,0,0,2560,1440,.5);x.save();x.beginPath();x.ellipse(1530,770,1010,455,-.42,0,T);x.clip();galaxy(1);stars(2100,500,200,2060,1200);x.restore();grain();
+ orb(1530,770,1120,520,-26,ICE,.55,[[2.2,9],[5.3,12,'#fff',1],[.55,8,GO]]);orb(1250,640,1330,420,-38,'#4a86d8',.55,[[5.6,8],[.9,9,ICE,1]]);orb(700,260,760,330,-14,CY,.5,[[2.6,7],[5.6,9,GO]]);orb(2150,1290,330,190,18,'#dff2ff',.6,[[3.6,14,'#fff']]);
+ t(146,60,300,'Hoshiyomi','#fff','s','letter-spacing:-.01em');t(146,350,300,'SYSTEM','#fff','s','letter-spacing:-.005em');star(1720,120,44,ICE,.08,1);star(1812,196,18,GO,.08,1);star(1300,520,26,'#fff',.08,1);
+ t(2200,330,120,'彗星',ICE,'v j','letter-spacing:.2em;opacity:.5');line(2388,90,2388,700,ICE,1.3,.6);t(2402,96,19,'星の街から、彗星のように',GO,'v j');sign(1,'BOOT')}
+if(S=='pb'){bg('#01030a','#030816');stars(420,0,0,2560,900,.55);for(let i=0;i<6;i++)star(300+i*430+R()*120,90+R()*620,8+R()*14,'#dff2ff',.08,1,.8);
+ line(150,1275,1960,1275,'#2b4f94',2,.8);sign(2,'SYSTEM')}
+if(S=='up'){[['Stardust','星屑'],['Orbit','軌道'],['Stage lights','照明'],['Microphone','歌声']].forEach((q,i)=>{const X=1430+i*235;line(X-22,850,X-22,980,CY,2,.45);t(X,848,23,q[0],'#fff');t(X,888,18,q[1],'#7fb4ea','j')});t(140,770,330,'loading','#fff','s','letter-spacing:-.02em');t(1430,1055,27,'waking the star',ICE);t(1432,1098,20,'星を起こしています','#7fb4ea','j')}
+if(S=='down'){t(140,770,330,'good night','#fff','s','letter-spacing:-.02em')}
+if(S=='comet')comet([2060,520],[1200,400],[60,630],52);
+if(S=='bits'){star(100,100,42,'#fff',.08,1.3);t(300,80,20,'ready',ICE,'f','letter-spacing:.1em');line(278,150,278,280,CY,3.4,1);star(700,100,42,ICE,.08,1)}
+if(S=='3'){bg('#030a20','#0b2358');galaxy(.8,.42,.7,.42);stars(1500,0,0,2560,1440,.8);comet([1400,400],[1960,560],[2760,980],52);grain();frame(64,110,ICE,.55);sv('<rect x="1112" y="58" width="282" height="12" fill="#07153c"/>');
+ line(620,20,440,1420,'#dff2ff',1.4,0);line(1400,64,1180,1376,'#cfe9ff',1.3,.35);line(1236,960,2496,760,'#cfe9ff',1.3,.3);
+ t(1120,40,34,'SUISEI','#fff','c','letter-spacing:.3em;padding:0 34px');star(1108,64,26,ICE,.08,1.6);star(1398,64,26,ICE,.08,1.6);
+ t(196,230,470,'8:47','#fff','s','letter-spacing:-.03em');t(214,760,40,'Monday, 28 December',ICE,'c','font-style:italic');t(216,822,22,'おかえりなさい','#a9cdf5','j');
+ star(236,1016,66,'#fff',.08,1);line(306,1016,1010,1016,ICE,1.8,.9);dot(1010,1016,7,ICE);t(320,946,48,'pan','#fff','c');t(322,1036,24,'● ● ● ● ●',ICE,'f','letter-spacing:.3em');
+ t(216,1290,23,'Umbriel','#fff','c');t(350,1290,23,'Hyprland &nbsp;&nbsp;&nbsp;&nbsp; Plasma','#8fb4e6','c');t(1010,1290,23,'Sleep &nbsp;&nbsp;&nbsp;&nbsp; Restart &nbsp;&nbsp;&nbsp;&nbsp; Power off','#8fb4e6','c');star(1330,250,30,'#fff',.08,1);star(2180,250,22,ICE,.08,1);star(1500,960,18,GO,.08,1);sign(3,'LOGIN',undefined,undefined,2290,1230)}
+if(S=='4'){bg('#01030a','#04102c');stars(500,0,0,2560,1440,.5);comet([1500,250],[2000,200],[2760,300],36,.95);grain(6);
+ sv('<rect y="520" width="2560" height="430" fill="#fbfdff"/><rect y="950" width="2560" height="14" fill="#0b2a6b"/>');
+ sv(`<path d="M352 520V604L332 620V850L312 866V950" stroke="${CY}" stroke-width="18"/><path d="M1960 950Q2240 780 2560 770L2560 764Q2230 768 1938 950Z" fill="${CY}"/>`);
+ t(440,560,170,'good evening, pan','#0f4fbd','s','font-weight:500;letter-spacing:-.02em');t(452,790,28,'Monday, 28 December',CY,'c','font-weight:600');t(452,838,20,'こんばんは、おかえりなさい','#0b2a6b','j');
+ [['System','CachyOS'],['Kernel','7.4.0-5-cachyos'],['Processor','Core i7-12700F'],['Graphics','GeForce RTX 3070'],['Memory','31 GB']].forEach((q,i)=>{t(440,1040+i*46,24,q[0],'#6f9fe0','c','font-style:italic');t(620,1040+i*46,24,q[1],'#eaf4ff','c')});
+ [['夜空','60'],['彗星','110'],['軌道','160'],['星屑','210']].forEach(q=>t(+q[1],600,20,q[0]+'、'+'光',NV,'v j'));sign(4,'WELCOME')}
+const bar=(C,Pn,A,B)=>{const pill=(X,w,a)=>{box(X,18,w,46,`background:${Pn};border-radius:23px`);a.forEach(q=>t(X+q[0],27,22,q[1],C,'f','letter-spacing:0'))};pill(30,58,[[17,'☰']]);pill(100,150,[]);box(118,32,46,18,'border-radius:9px;background:'+A);box(174,32,18,18,'border-radius:9px;background:'+B);box(202,32,18,18,'border-radius:9px;background:'+B);pill(1170,220,[[24,'8:47 PM'],[142,'29°C']]);pill(2230,300,[[24,'2%'],[86,'5.2 GB'],[190,'100%']])};
+if(S=='5'){bg('#030817','#081a44');stars(420,0,0,2560,1440,.5);x.save();x.beginPath();x.ellipse(1480,720,1060,480,-.42,0,T);x.clip();galaxy(1,-.42,.58,.5);stars(2000,400,150,2160,1200);x.restore();comet([1010,960],[1640,640],[2760,230],46);grain();
+ orb(1480,720,1170,545,-26,ICE,.5,[[2.1,9],[5.45,12,'#fff',1],[.7,8,GO]]);orb(1150,820,1350,430,-36,'#4a86d8',.5,[[4.3,8],[1.4,9,ICE,1]]);orb(2120,1290,350,190,18,'#dff2ff',.5,[[3.7,14,'#fff']]);
+ t(140,130,430,'8:47','#fff','s','letter-spacing:-.03em');star(170,690,66,ICE,.08,1);line(240,690,1000,690,ICE,1.6,.7);dot(1000,690,8,ICE);t(256,630,36,'Monday, 28 December','#fff','c','font-style:italic');t(258,708,20,'彗星の夜',ICE,'j');sign(5,'DESKTOP');bar('#e8f3ff','rgba(70,130,220,.32)','#8fdcff','#4a75b4')}
+if(S=='5w'){bg('#01030a','#030a1e');stars(420,0,0,2560,830,.6);comet([760,440],[1500,300],[2720,430],66);grain(6);sv('<rect y="830" width="2560" height="580" fill="#fbfdff"/><rect y="1410" width="2560" height="30" fill="#0b2a6b"/>');
+ sv(`<path d="M392 830V900L372 916V1270L352 1286V1410" stroke="${CY}" stroke-width="20"/><path d="M1080 1410Q1620 1090 2560 1080L2560 1074Q1610 1074 1054 1410Z" fill="${CY}"/>`);
+ t(470,850,400,'8:47','#0f4fbd','s','font-weight:500;letter-spacing:-.03em');t(1330,960,40,'Monday, 28 December',CY,'c','font-weight:600');t(1332,1022,22,'彗星の夜',NV,'j');['夜空を越えて','青い光の軌道','星屑の街'].forEach((q,i)=>t(270-i*62,900,20,q,NV,'v j'));sign(5,'DESKTOP','#0f4fbd',CY,2330,1270);bar('#e8f3ff','rgba(70,130,220,.32)','#8fdcff','#4a75b4')}
+// corner signature without page numbers, for login and welcome
+function mark(name,X=2330,Y=1265){star(X,Y,96,'#fff',.08,1);line(X-250,Y,X-105,Y,ICE,1.5,.7);t(X-250,Y-70,24,'HOSHIYOMI','#fff','c','letter-spacing:.14em');t(X-250,Y-34,17,name,ICE,'c','letter-spacing:.2em');t(X-250,Y+18,17,'Like a comet',ICE,'c')}
+if(S=='login'){bg('#030a20','#0b2358');galaxy(.8,.42,.7,.42);stars(1500,0,0,2560,1440,.8);{const q=x.createRadialGradient(1280,600,60,1280,600,620);q.addColorStop(0,'rgba(4,12,38,.82)');q.addColorStop(.55,'rgba(4,12,38,.6)');q.addColorStop(1,'rgba(4,12,38,0)');x.fillStyle=q;x.fillRect(0,0,2560,1440)}
+ comet([1800,330],[2200,470],[2860,860],46);grain();
+ const k=110,m=64;sv(`<path d="M1080 ${m}H${m+k}L${m} ${m+k}V${1440-m-k}L${m+k} ${1440-m}H${2560-m-k}L${2560-m} ${1440-m-k}V${m+k}L${2560-m-k} ${m}H1480" stroke="${ICE}" stroke-width="1.6" opacity=".55"/>`);
+ star(1080,64,26,ICE,.08,1.6);star(1480,64,26,ICE,.08,1.6);t(1130,43,32,'HOSHIYOMI','#fff','s','letter-spacing:.2em;width:300px;text-align:center;font-weight:400');
+ orb(1280,640,1000,470,-20,'#cfe9ff',.22,[[2.95,8,ICE],[5.75,9,GO]]);star(1700,190,26,'#fff',.08,1);star(2230,250,20,ICE,.08,1);star(560,330,30,ICE,.08,1);star(700,430,14,GO,.08,1);
+ t(150,1010,210,'welcome back','#fff','s','letter-spacing:-.02em');t(166,970,22,'おかえりなさい','#a9cdf5','j');line(166,1290,1300,1290,ICE,1.6,.6);dot(1300,1290,7,ICE);mark('LOGIN')}
+if(S=='wbg'){bg('#01030a','#04102c');stars(500,0,0,2560,1440,.5);grain(6);mark('WELCOME')}
+if(S=='wcomet')comet([600,250],[1100,200],[2400,330],36,.95);
+if(S=='wband'){sv('<rect y="520" width="2560" height="430" fill="#fbfdff"/><rect y="950" width="2560" height="14" fill="#0b2a6b"/>');
+ sv(`<path d="M352 520V604L332 620V850L312 866V950" stroke="${CY}" stroke-width="18"/><path d="M1960 950Q2240 780 2560 770L2560 764Q2230 768 1938 950Z" fill="${CY}"/>`);
+ [['夜空','60'],['彗星','110'],['軌道','160'],['星屑','210']].forEach(q=>t(+q[1],600,20,q[0]+'、'+'光',NV,'v j'))}
+</script>

@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Plays the Hoshiyomi welcome once at login. Any key or click skips it.
+# To turn it off: systemctl --user disable hoshiyomi-welcome.service
+here=$(dirname "$(realpath "$0")"); sub=$(mktemp --tmpdir="${XDG_RUNTIME_DIR:-/tmp}" hoshiyomi-XXXX.ass); trap 'rm -f "$sub"' EXIT
+hour=${HOSHIYOMI_HOUR:-$(date +%-H)}
+if   ((hour >= 5 && hour < 12)); then hi="good morning"; jp="おはよう、おかえりなさい"
+elif ((hour >= 12 && hour < 17)); then hi="good afternoon"; jp="こんにちは、おかえりなさい"
+else hi="good evening"; jp="こんばんは、おかえりなさい"; fi
+cpu=$(sed -n 's/^model name.*: //p;T;q' /proc/cpuinfo | sed -E 's/\((R|TM)\)//g; s/.*(Core|Ryzen)/\1/; s/ (CPU|[0-9]+-Core).*//')
+gpu=$(sed -n 's/^Model:[[:space:]]*\(NVIDIA \)\{0,1\}//p' /proc/driver/nvidia/gpus/*/information 2>/dev/null | head -1)
+mem=$(awk '/MemTotal/{printf "%.0f GB", $2/1048576}' /proc/meminfo); os=$(. /etc/os-release; echo "${NAME% Linux}")
+{ cat <<A
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 2560
+PlayResY: 1440
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Big,Noto Serif Display Medium,232,&H00BD4F0F,0,0,0,0,0,0,0,100,100,-3,0,1,0,0,1,0,0,0,1
+Style: Day,Inter,34,&H00FFC42C,0,0,0,-1,0,0,0,100,100,1,0,1,0,0,1,0,0,0,1
+Style: Jp,Noto Serif CJK JP,29,&H006B2A0B,0,0,0,0,0,0,0,100,100,4,0,1,0,0,1,0,0,0,1
+Style: Key,Inter,29,&H00E09F6F,0,0,0,0,0,0,0,100,100,1,0,1,0,0,1,0,0,0,1
+Style: Val,Inter,29,&H00FFF4EA,0,0,0,0,0,0,0,100,100,1,0,1,0,0,1,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+A
+  end=0:00:04.05
+  echo "Dialogue: 1,0:00:00.75,$end,Big,,0,0,0,,{\\fad(0,350)\\pos(440,770)\\clip(0,520,430,950)\\t(0,800,0.35,\\clip(0,520,2300,950))}$hi, ${USER:-pan}"
+  echo "Dialogue: 1,0:00:01.05,$end,Day,,0,0,0,,{\\move(420,826,452,826,0,450)\\fad(450,350)}$(LC_TIME=en_GB.UTF-8 date '+%A, %-d %B')"
+  echo "Dialogue: 1,0:00:01.15,$end,Jp,,0,0,0,,{\\move(420,874,452,874,0,450)\\fad(450,350)}$jp"
+  i=0; while IFS='|' read -r k v; do [ -n "$v" ] || continue; y=$((1066 + i*46)); s=$(printf '0:00:01.%02d' $((25 + i*9)))
+    echo "Dialogue: 1,$s,$end,Key,,0,0,0,,{\\pos(440,$y)\\fad(350,350)}$k"; echo "Dialogue: 1,$s,$end,Val,,0,0,0,,{\\pos(620,$y)\\fad(350,350)}$v"; i=$((i+1)); done <<A
+System|$os
+Kernel|$(uname -r)
+Processor|$cpu
+Graphics|$gpu
+Memory|$mem
+A
+} > "$sub"
+# One player per connected monitor. The focused one starts last, so it keeps the focus.
+mapfile -t screens < <(umbriel outputs 2>/dev/null | awk '/^[^ ]/{n=$1} /^  Enabled: yes/{on[n]=1} /^  Focused: yes/{f=n} END{for(o in on) if(o!=f) print o; if(f in on) print f}')
+[ ${#screens[@]} -gt 0 ] || screens=("")
+for o in "${screens[@]}"; do
+  timeout 9 mpv --no-config --no-terminal --no-audio --no-osc --osd-level=0 --hwdec=no --vd-lavc-threads=4 --fs ${o:+--fs-screen-name="$o"} \
+    --wayland-app-id=hoshiyomi-welcome --title="Welcome" --background-color='#01030a' --cursor-autohide=always --no-input-default-bindings \
+    --input-conf="$here/keys.conf" --sub-ass-override=no --sub-file="$sub" ${HOSHIYOMI_ARGS:-} "$here/welcome.mkv" &
+done
+# A key or click ends that player with code 4: close the others too.
+while :; do wait -n; c=$?; [ $c = 4 ] && kill $(jobs -p) 2>/dev/null; [ $c = 127 ] && break; done
+exit 0

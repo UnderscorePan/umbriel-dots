@@ -1,36 +1,37 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
 
-  // Colours are the terminal's own, so they follow the wallpaper theme.
+  // "green" is the slot Noctalia fills with the theme's main colour, "white" (37) is a soft tint of it.
   "logo": {
-    "type": "kitty-icat",
-    "source": "~/.config/fastfetch/suisei.gif",
-    "width": 46,
-    "height": 12,
+    "type": "file-raw",
+    "source": "~/.config/fastfetch/comet-ascii.txt",
+    "width": 30,
+    "height": 13,
     "padding": { "top": 1, "left": 1, "right": 2 }
   },
 
   "display": {
     "separator": "  ",
-    "color": { "keys": "magenta", "title": "bright_magenta", "output": "default" },
+    "disableLinewrap": true,
+    "color": { "keys": "green", "title": "bright_green", "output": "default" },
     "key": { "width": 10 }
   },
 
   "modules": [
-    { "type": "title", "format": "{#1;95}{user-name}{#}{#34}@{#}{#1;35}{host-name}{#}" },
+    { "type": "title", "format": "{#1;92}{user-name}{#}{#37}@{#}{#1;32}{host-name}{#}" },
 
-    { "type": "custom", "format": "{#34}── system" },
+    { "type": "custom", "format": "{#37}── system" },
     { "type": "os",       "key": "os", "format": "{name}" },
     { "type": "kernel",   "key": "kernel", "format": "{release}" },
     { "type": "packages", "key": "packages", "format": "{all}" },
     { "type": "uptime",   "key": "uptime" },
 
-    { "type": "custom", "format": "{#34}── desktop" },
+    { "type": "custom", "format": "{#37}── desktop" },
     { "type": "wm",       "key": "desktop", "format": "{pretty-name} {version}" },
     { "type": "shell",    "key": "shell" },
     { "type": "terminal", "key": "terminal" },
 
-    { "type": "custom", "format": "{#34}── hardware" },
+    { "type": "custom", "format": "{#37}── hardware" },
     { "type": "cpu",      "key": "cpu", "format": "{name}" },
     { "type": "gpu",      "key": "gpu", "format": "{name}" },
     { "type": "memory",   "key": "memory" },
