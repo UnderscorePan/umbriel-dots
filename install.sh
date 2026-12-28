@@ -38,7 +38,7 @@ grep -rlI '\$HOME' "$t/.config/umbriel" "$t/.local/state" | while read -r f; do 
 u="$t/.config/umbriel"
 if [ -n "$laptop" ]; then
   # One screen with all five desktops. Size and scale are left to Umbriel; change them with the Umbriel Displays plugin.
-  panel=${PANEL:-$(for d in /sys/class/drm/card*-eDP-*; do [ -e "$d" ] && basename "$d" | sed 's/^card[0-9]*-//'; done | head -1)}
+  panel=${PANEL:-$(for d in /sys/class/drm/card*-eDP-*; do [ -e "$d" ] && basename "$d" | sed 's/^card[0-9]*-//'; done | head -1 || true)}
   printf '[output."%s"]\nworkspaces = ["1", "2", "3", "4", "5"]\nworkspace_axis = "horizontal"\n' "${panel:-eDP-1}" > "$u/outputs.toml"
   sed -i '/^xwayland_primary_output/d; /Xft.dpi/d; /^\[input.tablet\]/,/^$/d; /^# ---- Screens:/d' "$u/config.toml"
   # battery on the bar
