@@ -7,7 +7,7 @@ mode = "2560x1440@180"
 position = [0, 0]
 scale = 1.25
 sdr_white = 210
-workspaces = ["1", "2", "3"]
+workspaces = ["1", "2", "3", "4"]
 workspace_axis = "horizontal"
 focus_at_startup = true
 
@@ -15,5 +15,5 @@ focus_at_startup = true
 mode = "2560x1440@59.951"
 position = [2048, 0]
 scale = 1.333333
-workspaces = ["4", "5"]
+workspaces = ["5", "6"]
 workspace_axis = "horizontal"

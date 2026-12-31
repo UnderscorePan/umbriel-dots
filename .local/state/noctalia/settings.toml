@@ -68,6 +68,24 @@ order = [ "default" ]
 [control_center.calendar]
 show_events_card = false
 
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "bluetooth"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "notification"
+
+[[control_center.shortcuts]]
+type = "pan/tailnet-button:tile"
+
+[[control_center.shortcuts]]
+type = "power_profile"
+
 [hooks]
 colors_changed = [ "$HOME/.config/fastfetch/comet-theme-changed.fish" ]
 theme_mode_changed = [ "$HOME/.config/fastfetch/comet-theme-changed.fish" ]
@@ -76,40 +94,65 @@ theme_mode_changed = [ "$HOME/.config/fastfetch/comet-theme-changed.fish" ]
 panel_layer = "overlay"
 panel_placement = "floating"
 
+[plugin_settings."pan/lyrics-on-top"]
+edge_y = 77
+font_size = 19
+position = "bottom_right"
+screen = "DP-1"
+transparency = 0
+width = 431
+
 [plugin_settings."soul/umbriel-keybinds"]
 card_columns = 3
-
-[plugin_settings."tranzem/media-lyrics"]
-panel-mini_position = "bottom_right"
-panel_size = "mini"
 
 [plugins]
 enabled = [
     "prponkshe/umbriel-displays",
-    "tranzem/media-lyrics",
     "soul/umbriel-keybinds",
     "0rz0rz0rz/umbriel-settings",
     "mouizahmed/discord-voice-controls",
     "noctalia/wallhaven",
     "noctalia/translator",
-    "alexander/screen-toolkit"
+    "alexander/screen-toolkit",
+    "rylos/tailnet",
+    "pan/tailnet-button",
+    "noctalia/bitwarden"
 ]
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/official-plugins"
+    name = "official"
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/community-plugins"
+    name = "community"
+
+    [[plugins.source]]
+    kind = "path"
+    location = "$HOME/.local/share/observatory/noctalia-plugins"
+    name = "mine"
 
 [shell]
 font_family = "Inter"
 time_format = "{:%-I:%M %p}"
+
+    [shell.mpris]
+    blacklist = [ "playerctld" ]
 
     [shell.screenshot]
     directory = "$HOME/Pictures/Screenshots"
 
 [theme]
 builtin = "Noctalia"
-community_palette = "Peche"
+community_palette = "Spiderman"
 source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "umbriel", "kcolorscheme", "kitty", "luciole" ]
+    builtin_ids = [ "umbriel", "kcolorscheme", "kitty", "luciole", "gtk3", "gtk4", "btop" ]
+    community_ids = [ "zen-browser", "zathura", "spicetify-noctalia" ]
 
 [widget.active_window]
 color = "on_surface_variant"
@@ -121,6 +164,7 @@ min_length = 180.0
 enabled = false
 
 [widget.bluetooth]
+enabled = false
 icon_color = "primary"
 
 [widget.brightness]
@@ -154,6 +198,9 @@ icon_color = "primary"
 [widget.network]
 icon_color = "primary"
 show_label = false
+
+[widget."noctalia/lyrics:bar"]
+width = 300
 
 [widget.notifications]
 icon_color = "primary"
@@ -191,3 +238,33 @@ show_condition = false
 
 [widget.workspaces]
 show_labels = false
+
+[wallpaper.default]
+path = "$HOME/Pictures/Wallpaper/wallhaven-l8kkxr-fit-2352x1323-546-0-2560x1440.jpg"
+
+[[wallpaper.favorite]]
+path = "$HOME/Pictures/Wallpaper/wallhaven-jed7vm.jpg"
+
+[[wallpaper.favorite]]
+palette_source = "wallpaper"
+path = "$HOME/Pictures/Wallpaper/wallhaven-vpym35.png"
+theme_mode = "dark"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "$HOME/Pictures/Wallpaper/wallhaven-xewv7l.jpg"
+
+[[wallpaper.favorite]]
+palette_source = "wallpaper"
+path = "$HOME/Pictures/Wallpaper/wallhaven-xewyvv.jpg"
+theme_mode = "dark"
+wallpaper_scheme = "m3-rainbow"
+
+[[wallpaper.favorite]]
+palette_source = "wallpaper"
+path = "$HOME/Pictures/Wallpaper/wallhaven-yq9wg7.jpg"
+theme_mode = "dark"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "$HOME/Pictures/Wallpaper/wallhaven-l8kkxr-fit-2352x1323-546-0-2560x1440.jpg"

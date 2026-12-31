@@ -1,0 +1,16 @@
+# A Home button for the Tailnet plugin (rylos/tailnet must be on).
+# Left click: Tailscale on/off. Right click: Tailnet's device list, centred.
+id = "pan/tailnet-button"
+name = "Tailnet button"
+version = "1.0.0"
+plugin_api = 43
+author = "pan"
+license = "MIT"
+dependencies = ["tailscale", "jq"]
+tags = ["network"]
+icon = "topology-star-3"
+description = "Home button for Tailnet: left click on/off, right click opens the device list."
+
+[[shortcut]]
+id = "tile"
+entry = "shortcut.luau"
